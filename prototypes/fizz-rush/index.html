@@ -7,6 +7,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#160805">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Fizz Rush</title>
 <meta name="claude:search" content="Fizz Rush is a one-thumb mobile arcade game where you steer a cute bubble rising through a can of zero-sugar cola. Slide to dodge sugar cubes, syrup drops and spinning sugar clusters, grab ice and lime for boosts, and burst out of the top in a fizz finale. Side-on 2D endless climber with a dark cola and silver can look.">
@@ -892,6 +895,33 @@ function makeShareCard(plain = false) { // plain: leave out the product images
   return cv;
 }
 document.getElementById('share-go').style.background = C.can_accent;
+// ---- The game's icon: the bubble rising out of a glass of cola, full bleed (stores round the corners)
+function makeIcon(size = 1024) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = size;
+  const keep = ctx; ctx = cv.getContext('2d'); const k = size / 720; ctx.setTransform(k, 0, 0, k, 0, 0);
+  const t0 = state.t; state.t = 0.35; // a fixed wobble, so the icon is the same every time
+  try {
+    const bg = ctx.createRadialGradient(360, 170, 40, 360, 300, 620); bg.addColorStop(0, '#ff3346'); bg.addColorStop(0.55, C.can_accent); bg.addColorStop(1, '#6e0610');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, 720, 720);
+    ctx.save(); ctx.globalAlpha = 0.12; ctx.fillStyle = '#fff'; // light rays
+    for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(360, 300); const a = -Math.PI / 2 + (i - 2.5) * 0.42; ctx.arc(360, 300, 900, a - 0.1, a + 0.1); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+    // the cola, with a foam wave on top
+    const top = 430, wave = x => top + Math.sin(x * 0.018 + 0.6) * 16;
+    const lg = ctx.createLinearGradient(0, top - 20, 0, 720); lg.addColorStop(0, '#7a2410'); lg.addColorStop(0.35, '#3a0d06'); lg.addColorStop(1, '#0b0302');
+    ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(0, 720); for (let x = 0; x <= 720; x += 10) ctx.lineTo(x, wave(x)); ctx.lineTo(720, 720); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#f6e6d2'; ctx.beginPath(); ctx.moveTo(0, wave(0) + 18); for (let x = 0; x <= 720; x += 10) ctx.lineTo(x, wave(x) - 4); ctx.lineTo(720, wave(720) + 18); for (let x = 720; x >= 0; x -= 10) ctx.lineTo(x, wave(x) + 18); ctx.fill();
+    ctx.fillStyle = '#ffffff'; for (let x = 10; x < 720; x += 46) { ctx.beginPath(); ctx.arc(x, wave(x) - 2, 13 + (x % 7), 0, Math.PI * 2); ctx.fill(); }
+    // fizz rising in the cola and popping above it
+    const fz = [[110, 560, 14], [170, 650, 9], [560, 600, 16], [620, 520, 10], [480, 680, 8], [250, 610, 7], [600, 360, 11], [110, 330, 9], [650, 250, 7], [80, 220, 6]];
+    for (const [x, y, r] of fz) { ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x - r * 0.35, y - r * 0.35, r * 0.25, 0, Math.PI * 2); ctx.fill(); }
+    // the hero: the bubble bursting up out of the cola
+    drawBubble({ r: 190, vx: 0, grace: 0, ice: 0, lime: 0, blink: 0 }, 360, 360);
+    ctx.fillStyle = '#ffffff'; // splash droplets thrown up on either side
+    for (const [x, y, r] of [[120, 380, 14], [90, 320, 9], [150, 300, 7], [600, 380, 14], [630, 320, 9], [570, 300, 7]]) { ctx.beginPath(); ctx.ellipse(x, y, r * 0.8, r, 0, 0, Math.PI * 2); ctx.fill(); }
+  } finally { ctx = keep; state.t = t0; }
+  return cv;
+}
 const shareEl = document.getElementById('share'), shareImg = document.getElementById('share-img'), shareSave = document.getElementById('share-save');
 function openShare() {
   if (!shareCard) {
@@ -921,6 +951,7 @@ window.game = {
   press(code) { hit.add(code); },
   hold(code, on) { on ? down.add(code) : down.delete(code); },
   get events() { return events; },
+  icon(size = 1024) { return makeIcon(size).toDataURL('image/png'); }, // the game's app icon
   shareCard() { try { return makeShareCard().toDataURL('image/png'); } catch (_) { return makeShareCard(true).toDataURL('image/png'); } }, // the score image for the current state
   step(n = 1, draw = true, alpha = 1) {
     for (let i = 0; i < n; i++) step();
