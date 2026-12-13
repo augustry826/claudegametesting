@@ -1,0 +1,40 @@
+time	2026-12-13 04:21:27
+keep	lines	0	pinned	0
+checklist	L1	unlisted	-	Look: inside a can of dark zero-sugar cola, seen side-on. Deep brown-black liquid that warms to amber near the surface, slanted light shafts, hundreds of tiny fizz bubbles rising behind; brushed-silver can walls with ridges at the sides. The player is a glossy, see-through bubble with two small eyes. Sugar cubes are chunky white crystal cubes; syrup is a glossy amber drop; ice is a translucent blue cube; lime is a bright green wedge. Placeholder brand "ZERO FIZZ": black can, silver, electric teal accent. Every brand word, colour and logo lives in `theme.js` so the event's official materials can drop in. *(guessed)*	
+checklist	L2	unlisted	-	References: none given.	
+checklist	L3	unlisted	-	View: 2D · Camera: side-on, follows the bubble upward; portrait phone first.	
+checklist	F1	unlisted	-	Bubble that rises on its own, steered by thumb slide or arrow keys	
+checklist	F2	unlisted	-	Bubble size as health: grows as it rises, sugar shrinks it, pops below a minimum	
+checklist	F3	unlisted	-	Hazards: sugar cube, spinning sugar cluster, sinking syrup drop (slows you)	
+checklist	F4	unlisted	-	Pickups: fizz bubbles, ice cube (shield and boost), lime wedge (grow and x2 score)	
+checklist	F5	unlisted	-	Close-shave bonus for passing sugar without touching it	
+checklist	F6	unlisted	-	Fizz finale out of the top of each can, then a taller, harder can	
+checklist	F7	unlisted	-	Title, pause, mute, game over and can-cleared screens; best score saved	
+checklist	F8	unlisted	-	Brand theme file (`theme.js`) with placeholder original branding, ready to swap	
+checklist	M1	unlisted	-	Tap to start: the bubble sits low in the can and starts rising.	
+checklist	M2	unlisted	-	The first few rows are a single sugar cube with tiny fizz bubbles to collect, which teaches steering by doing ("slide to steer" hint).	
+checklist	M3	unlisted	-	Within 15 seconds an ice cube appears in the path: grabbing it shields the bubble and boosts it through a cluster of sugar, smashing cubes for points.	
+checklist	M4	unlisted	-	A lime wedge soon after swells the bubble and doubles the score for a few seconds.	
+checklist	M5	unlisted	-	About 35 seconds in, the liquid lightens, the surface appears, and the bubble bursts out of the can in the fizz finale.	
+checklist	C1	unlisted	-	Sugar starts sparse and gets denser and faster as you climb each can; from the second can, spinning sugar clusters and sinking syrup drops join in.	
+checklist	C2	unlisted	-	A sugar hit shrinks the bubble; shrinking below the pop size ends the run.	
+checklist	C3	unlisted	-	Because the bubble grows on its own as it rises, staying big means you need to steer cleaner.	
+checklist	C4	unlisted	-	Each new can is taller and starts harder.	
+browser	HeadlessChrome/158.0.0.0
+scene	play	0	title
+scene	play	1	play
+console	play	855	Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.
+digits	log	800 26px "Trebuchet MS", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif	proportional	6.513
+digits	log	bold 54px "Trebuchet MS", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif	proportional	13.236
+digits	log	bold 28px "Trebuchet MS", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif	proportional	6.863
+digits	log	bold 24px "Trebuchet MS", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif	proportional	5.883
+measure	step-time	play	0.053	6.400	248
+lane	play	stop	4.1	152
+uncaught	play	0
+text	play	canvas	622,24,659,47	43.9	17.58	inside	45
+text	play	canvas	458,23,507,35	23.6	10.13	inside	CAN 1
+text	play	canvas	458,44,514,55	20.3	11.70	inside	BEST 45
+text	play	canvas	602,658,680,669	17.7	6.22	inside	BUBBLE SIZE
+screen	play	drawn
+shot	play	prototypes/fizz-rush/evidence/play.png
+responds	changed	4

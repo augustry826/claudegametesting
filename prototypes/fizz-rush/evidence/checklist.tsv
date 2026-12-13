@@ -1,0 +1,20 @@
+L1	pass	evidence/figures.png	every figure drawn in code as described; liquid gradient, light shafts, background fizz and silver ridged walls in play.png; brand from theme.js
+L2	pass	brief.md:24	no references given; nothing to match
+L3	pass	evidence/play.png	2D side-on, camera follows the bubble up, portrait 720x1280
+F1	pass	index.html:280	auto-rise plus thumb-slide drag and arrow keys; drag tested to move the bubble
+F2	pass	index.html:289	swells while rising, sugar_shrink on hit, popBubble below radius_pop (evidence/phone-over.png)
+F3	pass	evidence/figures.png	sugar cube, spinning cluster and falling syrup drop, each its own outline; syrup slows (index.html:310)
+F4	pass	evidence/phone-play.png	fizz trails, ice shield with boost and smash, lime grow and x2 (index.html:326)
+F5	pass	index.html:318	close-shave bonus when a sugar passes within shave_distance untouched
+F6	pass	evidence/phone-finale.png	finale on reaching the surface, then can-cleared card and a taller harder can (nextCan)
+F7	pass	evidence/phone-title.png	title, pause, mute, popped and cleared screens; best score in localStorage (phone-over.png, phone-cleared.png)
+F8	pass	theme.js:14	brand name, tagline, strings, colours and optional logo images in one file
+M1	pass	evidence/play.png	tap or Enter starts; bubble begins low (70% down) and rises
+M2	pass	index.html:203	early rows hold one cube with a fizz trail in the open lane; slide hint with animated thumb
+M3	pass	index.html:178	first ice at about 1500 px climb (about 6 s); shield smashes sugar for points
+M4	pass	index.html:178	first lime at about 2700 px (about 11 s): grows and doubles score
+M5	pass	evidence/phone-finale.png	can 1 is 8500 px (about 30-35 s); liquid lightens with progress and the surface appears, then the finale
+C1	pass	index.html:189	difficulty rises with height and per can; clusters from 0.35, syrup from 0.45, which can 1 reaches in its second half and can 2 starts with
+C2	pass	evidence/phone-over.png	hit shrinks; below radius_pop the run ends
+C3	pass	index.html:192	bigger bubble rises faster and has a bigger hit circle
+C4	pass	index.html:170	each can 18% taller and starts with +0.3 difficulty and faster rise
