@@ -8,6 +8,10 @@ window.CONFIG = {
   seed: 1, // every gameplay random call reads rng(), seeded from this (or ?seed= in the address)
   volume: { value: 0.5, min: 0, max: 1, step: 0.05 },
 
+  // --- Modes --------------------------------------------------------------------------
+  level_count: { value: 8, min: 1, max: 20, step: 1 },             // cans in the level mode
+  all_clear_points: { value: 5000, min: 0, max: 50000, step: 500 }, // bonus for clearing every can
+
   // --- Rising -------------------------------------------------------------------------
   rise_speed: { value: 250, min: 100, max: 500, step: 10 },        // px/s at the start size
   rise_per_radius: { value: 4, min: 0, max: 12, step: 0.5 },       // extra px/s per px of radius above start

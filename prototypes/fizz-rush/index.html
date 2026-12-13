@@ -14,10 +14,28 @@
   html, body { margin: 0; height: 100%; background: #0b0403; overflow: hidden; overscroll-behavior: none; }
   body { font-variant-numeric: tabular-nums; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
   canvas { display: block; margin: 0 auto; touch-action: none; }
+  #share { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    background: rgba(0,0,0,0.88); padding: 16px; box-sizing: border-box; z-index: 5; font-family: system-ui, sans-serif; }
+  #share[hidden] { display: none; }
+  #share img { max-width: min(92vw, 520px); max-height: 68vh; border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,0.7); -webkit-touch-callout: default; user-select: auto; }
+  #share p { color: #ddd; margin: 0; font-size: 14px; text-align: center; }
+  #share .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #share button, #share a { font: 800 16px system-ui, sans-serif; min-height: 48px; padding: 0 22px; border-radius: 24px; border: 2px solid #fff;
+    background: transparent; color: #fff; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  #share .primary { border-color: transparent; }
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
+<div id="share" hidden>
+  <img id="share-img" alt="Your Fizz Rush score card">
+  <p id="share-tip">Long-press the image to save it, or use the buttons.</p>
+  <div class="row">
+    <button id="share-go" class="primary" type="button">Share</button>
+    <a id="share-save" download="fizz-rush-score.png">Save image</a>
+    <button id="share-close" type="button">Close</button>
+  </div>
+</div>
 <script src="config.js"></script>
 <script src="theme.js"></script>
 <script>
@@ -35,7 +53,7 @@ const PIXEL = false;
 const T = window.THEME, C = T.colors, S = T.strings;
 const FONT = T.font;
 const TITLE = 'FIZZ RUSH';
-const CONTROLS = ['Slide your thumb to steer', 'Keys: arrows or A / D', 'P: pause   M: mute'];
+const CONTROLS = ['Slide your thumb to steer', 'Keys: arrows or A / D · P pause · M mute', 'Enter or 1: endless · 2: 8 cans'];
 const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 }; // a check may inject one
 const CHEAP = params.get('render') === 'cheap';
 let seed;
@@ -51,7 +69,7 @@ const events = [];
 
 // ---- Screen ---------------------------------------------------------------------------
 const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
+let ctx = canvas.getContext('2d'); // swapped to the share card's canvas while it is drawn
 let VIEW = { s: 1 };
 function fit() {
   const k = Math.min(innerWidth / W, innerHeight / H);
@@ -96,6 +114,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => down.delete(e.code));
 addEventListener('blur', () => { down.clear(); pointer.id = null; });
+let tapAt = { x: -1, y: -1 }; // where the last tap landed, in logical px
 const pointer = { id: null, lastX: 0, drag: 0 }; // drag: logical px slid since the last step
 function toLogical(e) {
   const r = canvas.getBoundingClientRect();
@@ -108,7 +127,7 @@ canvas.addEventListener('pointerdown', e => {
   const p = toLogical(e);
   if (onButton(p, BTN.mute)) { hit.add('KeyM'); return; }
   if (scene === 'play' && onButton(p, BTN.pause)) { hit.add('KeyP'); return; }
-  hit.add('Tap');
+  hit.add('Tap'); tapAt = p;
   pointer.id = e.pointerId; pointer.lastX = p.x;
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
 });
@@ -164,8 +183,18 @@ const sfx = {
 };
 
 // ---- Scenes -----------------------------------------------------------------------------
-let scene, state, best = 0;
-try { best = +localStorage.getItem('fizzrush-best') || 0; } catch (_) {}
+let scene, state;
+// Two modes: endless (cans until you pop) and levels (a fixed run of cans, tune.level_count).
+const MODES = { endless: { key: 'fizzrush-best', label: S.mode_endless }, levels: { key: 'fizzrush-best-levels', label: S.mode_levels } };
+const bests = { endless: 0, levels: 0 };
+for (const m in MODES) { try { bests[m] = +localStorage.getItem(MODES[m].key) || 0; } catch (_) {} }
+let mode = 'endless';
+const levelCount = () => Math.round(tune.level_count);
+function saveBest() { // at the end of a run, and after each can so a closed tab keeps it
+  const s = state;
+  if (s.score > bests[s.mode]) { bests[s.mode] = s.score; s.bestBeat = true; try { localStorage.setItem(MODES[s.mode].key, s.score); } catch (_) {} }
+}
+function startRun(m) { mode = m; reset(); state.hint = 4; scene = 'play'; }
 const L = () => tune.wall_width, R = () => W - tune.wall_width; // the inside of the can
 const BUBBLE_Y = H * 0.7; // where the bubble sits on screen while it rises
 function canHeight(n) { return tune.can_height * Math.pow(1 + tune.can_growth, n - 1); }
@@ -173,7 +202,7 @@ function canHeight(n) { return tune.can_height * Math.pow(1 + tune.can_growth, n
 function reset() {
   seed = Number(params.get('seed')) || CONFIG.seed;
   state = {
-    t: 0, score: 0, gained: '', can: 1, canH: canHeight(1), cleared: 0,
+    t: 0, score: 0, gained: '', mode, won: false, can: 1, canH: canHeight(1), cleared: 0,
     bubble: { x: W / 2, tx: W / 2, h: 0, r: tune.radius_start, vx: 0, grace: 0, ice: 0, lime: 0, slow: 0, blink: 0 },
     cam: 0, objs: [], parts: [], texts: [], shake: 0,
     nextRowH: 650, nextIceH: 1500, nextLimeH: 2700,
@@ -351,8 +380,8 @@ function popBubble() {
   const s = state, b = s.bubble;
   burst(b.x, b.h, 40, '#e6f6ff', 420, 'shard'); sfx.pop(); buzz([60, 40, 120]);
   s.gained = S.popped; s.shake = 0.5; s.popT = 0;
-  if (s.score > best) { best = s.score; s.bestBeat = true; try { localStorage.setItem('fizzrush-best', best); } catch (_) {} }
-  events.push({ type: 'pop', score: s.score, can: s.can });
+  saveBest(); shareCard = null;
+  events.push({ type: 'pop', score: s.score, can: s.can, mode: s.mode });
   scene = 'over';
 }
 
@@ -589,8 +618,8 @@ function drawHUD() {
   const g = ctx.createLinearGradient(0, 0, 0, 140); g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, 140);
   shadowText(`${s.score}`, W / 2, 64, 54, C.text);
-  shadowText(`CAN ${s.can}`, 34, 50, 28, C.can_accent, 'left');
-  shadowText(`${S.best} ${Math.max(best, s.score)}`, 34, 86, 24, C.text_soft, 'left');
+  shadowText(s.mode === 'levels' ? `CAN ${s.can}/${levelCount()}` : `CAN ${s.can}`, 34, 50, 28, C.can_accent, 'left');
+  shadowText(`${S.best} ${Math.max(bests[s.mode], s.score)}`, 34, 86, 24, C.text_soft, 'left');
   drawButton(BTN.mute, 'mute'); if (scene === 'play') drawButton(BTN.pause, 'pause');
   // climb meter, inside the right wall
   const x = W - tune.wall_width / 2, top = 160, bot = H - 190, p = clamp(s.cam / s.canH, 0, 1);
@@ -642,7 +671,7 @@ function drawCan(x, y, s) { // the title screen's can, in the theme's placeholde
   if (brandImg.can_logo_image) {
     const im = brandImg.can_logo_image, iw = w - 30, ih = iw * im.height / im.width; ctx.drawImage(im, -iw / 2, -ih / 2, iw, ih);
   } else {
-    ctx.save(); ctx.translate(0, -40); ctx.rotate(-Math.PI / 2); text(T.brand_name, 0, 0, 50, C.can_accent, 'center', '900'); ctx.restore();
+    ctx.save(); ctx.translate(0, -40); ctx.rotate(-Math.PI / 2); ctx.font = `900 50px ${FONT}`; const cf = Math.min(1, 270 / ctx.measureText(T.brand_name).width); ctx.scale(cf, cf); text(T.brand_name, 0, 0, 50, C.can_accent, 'center', '900'); ctx.restore();
     ctx.fillStyle = C.can_accent; ctx.fillRect(-w / 2, h / 2 - 80, w, 6);
     text('0g SUGAR', 0, h / 2 - 48, 26, '#ffffff', 'center', '800');
   }
@@ -652,6 +681,24 @@ function drawCan(x, y, s) { // the title screen's can, in the theme's placeholde
   ctx.restore();
 }
 
+// Buttons drawn on the canvas: a rect, a label and a style; tapped through tapAt.
+function uiButton(b, label, sub, primary) {
+  ctx.save();
+  roundRect(b.x - b.w / 2, b.y - b.h / 2, b.w, b.h, b.h / 2);
+  ctx.fillStyle = primary ? C.can_accent : 'rgba(0,0,0,0.55)'; ctx.fill();
+  ctx.strokeStyle = primary ? C.highlight : C.can_accent; ctx.lineWidth = 3; ctx.stroke();
+  ctx.restore();
+  if (sub) { text(label, b.x, b.y - 14, 34, C.text, 'center', '900'); text(sub, b.x, b.y + 24, 22, C.text_soft, 'center', '700'); }
+  else text(label, b.x, b.y + 1, 32, C.text, 'center', '900');
+}
+const tapped = b => pressed('Tap') && Math.abs(tapAt.x - b.x) < b.w / 2 && Math.abs(tapAt.y - b.y) < b.h / 2;
+const UI = {
+  endless: { x: W / 2 - 150, y: 975, w: 280, h: 120 },
+  levels: { x: W / 2 + 150, y: 975, w: 280, h: 120 },
+  share: { x: W / 2, y: 830, w: 420, h: 84 },
+  again: { x: W / 2 - 110, y: 930, w: 200, h: 76 },
+  menu: { x: W / 2 + 110, y: 930, w: 200, h: 76 },
+};
 const scenes = {
   figures: {
     update(dt) { state.t += dt; },
@@ -676,7 +723,11 @@ const scenes = {
     },
   },
   title: {
-    update(dt) { state.t += dt; if (tapAny()) { reset(); state.hint = 4; scene = 'play'; } },
+    update(dt) {
+      state.t += dt;
+      if (tapped(UI.endless) || pressed('Enter') || pressed('Space') || pressed('Digit1')) startRun('endless');
+      else if (tapped(UI.levels) || pressed('Digit2') || pressed('KeyL')) startRun('levels');
+    },
     draw() {
       drawLiquid(0.35, state.t * 60);
       drawWalls(state.t * 60);
@@ -688,16 +739,18 @@ const scenes = {
       const bob = Math.sin(state.t * 2) * 6;
       if (brandImg.can_image || brandImg.bottle_image) {
         const both = brandImg.can_image && brandImg.bottle_image;
-        if (brandImg.bottle_image) drawProduct(brandImg.bottle_image, W / 2 + (both ? 105 : 0), 650 - bob, 430);
-        if (brandImg.can_image) drawProduct(brandImg.can_image, W / 2 - (both ? 95 : 0), 665 + bob, 420);
+        if (brandImg.bottle_image) drawProduct(brandImg.bottle_image, W / 2 + (both ? 105 : 0), 625 - bob, 400);
+        if (brandImg.can_image) drawProduct(brandImg.can_image, W / 2 - (both ? 95 : 0), 640 + bob, 390);
         drawBubble({ r: 34, vx: Math.sin(state.t) * 300, grace: 0, ice: 0, lime: 0, blink: (state.t % 3.4) }, 120, 600 - (state.t * 40 % 60));
       } else {
-        drawCan(W / 2, 660, 0.85 + Math.sin(state.t * 2) * 0.01);
+        drawCan(W / 2, 630, 0.8 + Math.sin(state.t * 2) * 0.01);
         drawBubble({ r: 34, vx: Math.sin(state.t) * 300, grace: 0, ice: 0, lime: 0, blink: (state.t % 3.4) }, W / 2 + 170, 560 - (state.t * 40 % 60));
       }
-      CONTROLS.forEach((c, i) => shadowText(c, W / 2, 920 + i * 44, 28, C.text_soft));
-      pulse(); shadowText(S.start, W / 2, 1100, 44, C.text); ctx.globalAlpha = 1;
-      if (best) shadowText(`${S.best} ${best}`, W / 2, 1170, 28, C.gold);
+      shadowText(S.choose, W / 2, 895, 28, C.text);
+      uiButton(UI.endless, S.mode_endless, S.mode_endless_sub, true);
+      uiButton(UI.levels, S.mode_levels.replace('{n}', levelCount()), S.mode_levels_sub.replace('{n}', levelCount()), true);
+      for (const m of ['endless', 'levels']) if (bests[m]) text(`${S.best} ${bests[m]}`, UI[m].x, UI[m].y + 84, 24, C.gold);
+      CONTROLS.forEach((c, i) => text(c, W / 2, 1125 + i * 36, 24, C.text_soft));
       drawButton(BTN.mute, 'mute');
     },
   },
@@ -724,9 +777,11 @@ const scenes = {
       updateFx(dt);
       if (s.finaleT > tune.finale_time) {
         s.cleared++; addScore(tune.can_clear_points * s.can);
-        if (s.score > best) { best = s.score; s.bestBeat = true; try { localStorage.setItem('fizzrush-best', best); } catch (_) {} }
         events.push({ type: 'can_cleared', can: s.can, score: s.score });
-        scene = 'cleared';
+        if (s.mode === 'levels' && s.can >= levelCount()) { // the last can: the run is won
+          s.won = true; addScore(tune.all_clear_points); saveBest(); shareCard = null; s.popT = 0; s.gained = S.won;
+          events.push({ type: 'won', score: s.score }); scene = 'over';
+        } else { saveBest(); scene = 'cleared'; }
       }
     },
     draw() {
@@ -742,28 +797,35 @@ const scenes = {
     update(dt) { state.t += dt; updateFx(dt); if (tapAny()) nextCan(); },
     draw() {
       drawWorld(); panel(330, 560);
-      shadowText(S.can_clear.replace('{n}', state.can), W / 2, 410, 52, C.can_accent);
+      shadowText(S.can_clear.replace('{n}', state.mode === 'levels' ? `${state.can}/${levelCount()}` : state.can), W / 2, 410, 52, C.can_accent);
       if (brandImg.bottle_image) drawProduct(brandImg.bottle_image, W / 2, 520, 170); else brandMark(W / 2, 520, 0.6);
       shadowText(`SCORE ${state.score}`, W / 2, 640, 48, C.text);
       text(`Fizz ${state.fizzes}   Smashed ${state.smashed}   Close ${state.shaves}`, W / 2, 710, 26, C.text_soft);
-      text(`Can ${state.can + 1} is taller and sweeter.`, W / 2, 760, 26, C.text_soft);
+      text(state.mode === 'levels' && state.can + 1 === levelCount() ? 'Last can. Make it count.' : `Can ${state.can + 1} is taller and sweeter.`, W / 2, 760, 26, C.text_soft);
       pulse(); shadowText(S.next, W / 2, 840, 34, C.text); ctx.globalAlpha = 1;
     },
   },
-  over: {
+  over: { // the final score, for both modes: popped, or every can cleared
     update(dt) {
       state.t += dt; state.popT = (state.popT || 0) + dt; updateFx(dt);
-      if (state.popT > 0.8 && (tapAny() || pressed('KeyR'))) { reset(); scene = 'play'; }
+      if (state.popT < 0.8) return;
+      if (tapped(UI.share) || pressed('KeyS')) openShare();
+      else if (tapped(UI.again) || pressed('KeyR') || pressed('Enter')) startRun(state.mode);
+      else if (tapped(UI.menu) || pressed('Escape')) { reset(); scene = 'title'; }
     },
     draw() {
-      drawWorld(); panel(330, 600);
-      shadowText(S.popped, W / 2, 420, 84, C.danger);
-      text(S.popped_why, W / 2, 495, 30, C.text_soft);
-      shadowText(`SCORE ${state.score}`, W / 2, 590, 54, C.text);
-      shadowText(state.bestBeat ? 'NEW BEST!' : `${S.best} ${best}`, W / 2, 660, 34, C.gold);
-      text(`Cans cleared ${state.cleared}   Fizz ${state.fizzes}`, W / 2, 730, 26, C.text_soft);
-      text(`Smashed ${state.smashed}   Close shaves ${state.shaves}`, W / 2, 770, 26, C.text_soft);
-      if (state.popT > 0.8) pulse(); if (state.popT > 0.8) shadowText(S.again, W / 2, 870, 36, C.text); ctx.globalAlpha = 1;
+      const s = state, won = s.won;
+      drawWorld(); panel(250, 750);
+      shadowText(won ? S.won : S.popped, W / 2, 330, won ? 64 : 84, won ? C.can_accent : C.danger);
+      text(won ? S.won_why.replace('{n}', levelCount()) : S.popped_why, W / 2, 398, 28, C.text_soft);
+      text(`${MODES[s.mode].label.replace('{n}', levelCount())} · ${S.final_score}`, W / 2, 470, 26, C.text_soft);
+      shadowText(`${s.score}`, W / 2, 545, 100, C.text);
+      shadowText(s.bestBeat ? S.new_best : `${S.best} ${bests[s.mode]}`, W / 2, 625, 32, C.gold);
+      text(`${S.stat_cans} ${s.cleared}${s.mode === 'levels' ? '/' + levelCount() : ''}   ${S.stat_fizz} ${s.fizzes}`, W / 2, 685, 26, C.text_soft);
+      text(`${S.stat_smashed} ${s.smashed}   ${S.stat_close} ${s.shaves}`, W / 2, 725, 26, C.text_soft);
+      ctx.globalAlpha = clamp((s.popT - 0.5) * 3, 0, 1);
+      uiButton(UI.share, S.share, null, true); uiButton(UI.again, S.again, null, false); uiButton(UI.menu, S.menu, null, false);
+      ctx.globalAlpha = 1;
     },
   },
 };
@@ -787,6 +849,72 @@ function drawFrame() { scenes[scene].draw(); }
 function frame() { tick(); requestAnimationFrame(frame); }
 function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
 
+// ---- The share card: a designed score image for social posts ----------------------------
+// 1080 x 1350 (4:5 portrait feed post). Drawn with the game's own drawing code by pointing
+// ctx at an offscreen canvas, in logical units of 720 x 900 (scale 1.5).
+let shareCard = null; // { canvas, url } for the run that just ended
+function makeShareCard(plain = false) { // plain: leave out the product images
+  const s = state, cw = 1080, ch = 1350, k = cw / 720, LH = ch / k; // LH: logical height, 900
+  const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+  const keep = ctx; ctx = cv.getContext('2d'); ctx.setTransform(k, 0, 0, k, 0, 0);
+  try {
+    // ground: the cola, deep at the bottom, glowing red near the top
+    const g = ctx.createLinearGradient(0, 0, 0, LH); g.addColorStop(0, C.liquid_top); g.addColorStop(0.55, C.liquid_mid); g.addColorStop(1, C.liquid_deep);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 720, LH);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 5; i++) { const x = 60 + i * 170; ctx.fillStyle = 'rgba(255,60,70,0.06)'; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 70, 0); ctx.lineTo(x - 60, LH); ctx.lineTo(x - 170, LH); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+    let q = 11; const r01 = () => { q = (Math.imul(q, 1664525) + 1013904223) | 0; return (q >>> 0) / 4294967296; };
+    for (let i = 0; i < 90; i++) { const x = r01() * 720, y = r01() * LH, r = 1.5 + r01() * 6; ctx.strokeStyle = `rgba(255,255,255,${0.1 + r01() * 0.35})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); }
+    // red band and the brand at the top
+    ctx.fillStyle = C.can_accent; ctx.fillRect(0, 0, 720, 10); ctx.fillRect(0, LH - 10, 720, 10);
+    brandMark(360, 62, 0.62);
+    ctx.save(); ctx.translate(360, 165); ctx.rotate(-0.04); shadowText(TITLE, 0, 0, 84, C.text); ctx.restore();
+    const ml = s.mode === 'levels' ? (s.won ? S.card_levels_won.replaceAll('{n}', levelCount()) : S.card_levels.replaceAll('{c}', s.cleared).replaceAll('{n}', levelCount())) : S.card_endless.replaceAll('{c}', s.cleared);
+    text(ml, 360, 228, 26, C.can_accent, 'center', '800');
+    // the product, or the drawn can, on the right
+    if (!plain && (brandImg.can_image || brandImg.bottle_image)) {
+      if (brandImg.bottle_image) drawProduct(brandImg.bottle_image, 590, 520, 400);
+      if (brandImg.can_image) drawProduct(brandImg.can_image, brandImg.bottle_image ? 480 : 540, 545, 380);
+    } else drawCan(530, 520, 0.95);
+    // the score on the left, with the bubble cheering
+    text(S.final_score.toUpperCase(), 200, 330, 28, C.text_soft, 'center', '800');
+    ctx.font = `900 120px ${FONT}`; const fitK = Math.min(1, 330 / ctx.measureText(String(s.score)).width);
+    ctx.save(); ctx.translate(200, 420); ctx.scale(fitK, fitK); shadowText(String(s.score), 0, 0, 120, C.text); ctx.restore();
+    if (s.bestBeat) { roundRect(90, 485, 220, 50, 25); ctx.fillStyle = C.can_accent; ctx.fill(); text(S.new_best, 200, 511, 26, C.text, 'center', '900'); }
+    const stats = [[S.stat_cans, s.cleared], [S.stat_fizz, s.fizzes], [S.stat_smashed, s.smashed], [S.stat_close, s.shaves]];
+    stats.forEach(([l, v], i) => { text(l, 70, 580 + i * 40, 24, C.text_soft, 'left', '700'); text(String(v), 330, 580 + i * 40, 24, C.text, 'right', '900'); });
+    drawBubble({ r: 36, vx: 0, grace: 0, ice: 0, lime: 0, blink: 0 }, 92, 790);
+    // the dare and the tagline
+    shadowText(S.card_dare, 360, 790, 36, C.text);
+    text(T.tagline, 360, 840, 26, C.can_accent, 'center', '800');
+    if (T.share_hashtag) text(T.share_hashtag, 360, 875, 22, C.text_soft, 'center', '700');
+  } finally { ctx = keep; }
+  return cv;
+}
+document.getElementById('share-go').style.background = C.can_accent;
+const shareEl = document.getElementById('share'), shareImg = document.getElementById('share-img'), shareSave = document.getElementById('share-save');
+function openShare() {
+  if (!shareCard) {
+    let cv = makeShareCard(), url;
+    // a page opened from disk (file://) cannot export a canvas holding its own images: fall back to the drawn can
+    try { url = cv.toDataURL('image/png'); } catch (_) { cv = makeShareCard(true); url = cv.toDataURL('image/png'); }
+    shareCard = { canvas: cv, url };
+  }
+  shareImg.src = shareCard.url; shareSave.href = shareCard.url;
+  document.getElementById('share-go').hidden = !navigator.share;
+  shareEl.hidden = false; events.push({ type: 'share_open', score: state.score });
+}
+document.getElementById('share-close').addEventListener('click', () => { shareEl.hidden = true; });
+document.getElementById('share-go').addEventListener('click', () => {
+  const text = S.share_text.replace('{score}', state.score) + (T.share_hashtag ? ' ' + T.share_hashtag : '');
+  shareCard.canvas.toBlob(blob => {
+    const file = new File([blob], 'fizz-rush-score.png', { type: 'image/png' });
+    const data = navigator.canShare && navigator.canShare({ files: [file] }) ? { files: [file], text } : { text };
+    navigator.share(data).catch(() => {});
+  }, 'image/png');
+});
+
 // ---- What a check can read and drive (?manual=1 stops the loop; players never see it) ----
 window.game = {
   get scene() { return scene; },
@@ -794,6 +922,7 @@ window.game = {
   press(code) { hit.add(code); },
   hold(code, on) { on ? down.add(code) : down.delete(code); },
   get events() { return events; },
+  shareCard() { try { return makeShareCard().toDataURL('image/png'); } catch (_) { return makeShareCard(true).toDataURL('image/png'); } }, // the score image for the current state
   step(n = 1, draw = true, alpha = 1) {
     for (let i = 0; i < n; i++) step();
     if (draw) { ALPHA = alpha; drawFrame(); }
