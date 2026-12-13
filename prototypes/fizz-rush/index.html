@@ -796,13 +796,12 @@ const scenes = {
   cleared: {
     update(dt) { state.t += dt; updateFx(dt); if (tapAny()) nextCan(); },
     draw() {
-      drawWorld(); panel(330, 560);
+      drawWorld(); panel(330, 500);
       shadowText(S.can_clear.replace('{n}', state.mode === 'levels' ? `${state.can}/${levelCount()}` : state.can), W / 2, 410, 52, C.can_accent);
       if (brandImg.bottle_image) drawProduct(brandImg.bottle_image, W / 2, 520, 170); else brandMark(W / 2, 520, 0.6);
       shadowText(`SCORE ${state.score}`, W / 2, 640, 48, C.text);
       text(`Fizz ${state.fizzes}   Smashed ${state.smashed}   Close ${state.shaves}`, W / 2, 710, 26, C.text_soft);
-      text(state.mode === 'levels' && state.can + 1 === levelCount() ? 'Last can. Make it count.' : `Can ${state.can + 1} is taller and sweeter.`, W / 2, 760, 26, C.text_soft);
-      pulse(); shadowText(S.next, W / 2, 840, 34, C.text); ctx.globalAlpha = 1;
+      pulse(); shadowText(S.next, W / 2, 775, 34, C.text); ctx.globalAlpha = 1;
     },
   },
   over: { // the final score, for both modes: popped, or every can cleared
