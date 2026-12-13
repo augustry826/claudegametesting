@@ -18,7 +18,7 @@ Idea 1, as picked: "Fizz Rush is a one-thumb endless climber. You're a bubble ri
 **Intent:** event game for a brand campaign on a social platform: short sessions, shareable score *(you said: the event)*
 
 ## Look and references
-- Look: inside a can of dark zero-sugar cola, seen side-on. Deep brown-black liquid that warms to amber near the surface, slanted light shafts, hundreds of tiny fizz bubbles rising behind; brushed-silver can walls with ridges at the sides. The player is a glossy, see-through bubble with two small eyes. Sugar cubes are chunky white crystal cubes; syrup is a glossy amber drop; ice is a translucent blue cube; lime is a bright green wedge. Placeholder brand "ZERO FIZZ": black can, silver, electric teal accent. Every brand word, colour and logo lives in `theme.js` so the event's official materials can drop in. *(guessed)*
+- Look: inside a can of dark zero-sugar cola, seen side-on. Deep brown-black liquid that warms to amber near the surface, slanted light shafts, hundreds of tiny fizz bubbles rising behind; brushed-silver can walls with ridges at the sides. The player is a glossy, see-through bubble with two small eyes. Sugar cubes are chunky white crystal cubes; syrup is a glossy amber drop; ice is a translucent blue cube; lime is a bright green wedge. Placeholder brand "ZERO FIZZ" in black and red, with white for highlights *(you said: "black and red, with white as highlight color")*; the liquid is near-black cola with a deep red glow toward the surface. Every brand word, colour and logo lives in `theme.js` so the event's official materials can drop in. *(guessed)*
 - References: none given.
 - View: 2D · Camera: side-on, follows the bubble upward; portrait phone first.
 

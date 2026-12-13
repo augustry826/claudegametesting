@@ -316,7 +316,7 @@ function updatePlay(dt) {
         }
       }
       if (!o.hit && !o.shaved && o.h < b.h - b.r - o.size && o.minGap < tune.shave_distance && o.minGap >= 0) {
-        o.shaved = true; s.shaves++; addScore(tune.shave_points, b.x, b.h + b.r + 20, 'CLOSE', '#9ff7ff'); sfx.shave();
+        o.shaved = true; s.shaves++; addScore(tune.shave_points, b.x, b.h + b.r + 20, 'CLOSE', C.highlight); sfx.shave();
       }
     } else {
       const d = Math.hypot(o.x - b.x, o.h - b.h);
@@ -388,11 +388,11 @@ function drawWalls(scroll) {
   for (const side of [0, 1]) {
     const x0 = side ? W - w : 0;
     const g = ctx.createLinearGradient(x0, 0, x0 + w, 0);
-    const stops = side ? ['#5b6168', C.can_metal, '#eef2f5', '#8c939b'] : ['#8c939b', '#eef2f5', C.can_metal, '#5b6168'];
+    const stops = side ? [C.wall_dark, C.can_metal, C.wall_light, C.can_metal] : [C.can_metal, C.wall_light, C.can_metal, C.wall_dark];
     stops.forEach((c, i) => g.addColorStop(i / 3, c));
     ctx.fillStyle = g; ctx.fillRect(x0, 0, w, H);
     // ridges scroll with the climb
-    ctx.strokeStyle = 'rgba(40,46,54,0.35)'; ctx.lineWidth = 3;
+    ctx.strokeStyle = C.wall_ridge; ctx.lineWidth = 3;
     for (let y = ((scroll * 1) % 120) - 120; y < H; y += 120) {
       ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + w, y + (side ? -8 : 8)); ctx.stroke();
     }
@@ -520,9 +520,9 @@ function drawSurface(y) { // the top of the liquid, the open can and its rim abo
   if (y < -200) return;
   // the headspace of the can, lit from the opening above
   const g = ctx.createLinearGradient(0, y - 700, 0, y);
-  g.addColorStop(0, '#e9fdff'); g.addColorStop(0.35, C.can_accent); g.addColorStop(1, '#0f3a40');
+  g.addColorStop(0, C.headspace_light); g.addColorStop(0.35, C.can_accent); g.addColorStop(1, C.headspace_dark);
   ctx.fillStyle = g; ctx.fillRect(0, y - 2000, W, 2000);
-  ctx.fillStyle = '#e9fdff'; ctx.fillRect(0, y - 2000, W, 1300);
+  ctx.fillStyle = C.headspace_light; ctx.fillRect(0, y - 2000, W, 1300);
   // light rays falling in
   ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = '#ffffff';
   for (let i = 0; i < 5; i++) { const x = 120 + i * 120 + Math.sin(state.t + i) * 10; ctx.beginPath(); ctx.moveTo(x - 20, y - 700); ctx.lineTo(x + 20, y - 700); ctx.lineTo(x + 50, y); ctx.lineTo(x - 50, y); ctx.closePath(); ctx.fill(); }
@@ -599,7 +599,7 @@ function drawHUD() {
   // bubble size meter: from popping to full
   const mx = 120, mw = W - 240, my = H - 70, f = clamp((b.r - tune.radius_pop) / (tune.radius_max - tune.radius_pop), 0, 1);
   ctx.fillStyle = 'rgba(0,0,0,0.5)'; roundRect(mx, my - 12, mw, 24, 12); ctx.fill();
-  ctx.fillStyle = f < 0.2 ? C.danger : '#bff3ff'; roundRect(mx + 3, my - 9, Math.max(18, (mw - 6) * f), 18, 9); ctx.fill();
+  ctx.fillStyle = f < 0.2 ? C.danger : C.highlight; roundRect(mx + 3, my - 9, Math.max(18, (mw - 6) * f), 18, 9); ctx.fill();
   shadowText('BUBBLE SIZE', W / 2, my - 32, 22, f < 0.2 ? C.danger : C.text_soft);
   let bx = W / 2; const tags = [];
   if (b.lime > 0) tags.push([`x2  ${b.lime.toFixed(1)}`, '#c8ff5a']);
@@ -617,7 +617,7 @@ function drawHUD() {
   }
 }
 function panel(y, h) {
-  ctx.fillStyle = 'rgba(8,10,14,0.82)'; roundRect(70, y, W - 140, h, 28); ctx.fill();
+  ctx.fillStyle = C.panel; roundRect(70, y, W - 140, h, 28); ctx.fill();
   ctx.strokeStyle = C.can_accent; ctx.lineWidth = 3; ctx.stroke();
 }
 function pulse() { ctx.globalAlpha = 0.6 + 0.4 * Math.sin(state.t * 5); }
@@ -720,7 +720,7 @@ const scenes = {
       const k = clamp(state.finaleT / 0.4, 0, 1), pulse = 1 + Math.sin(state.finaleT * 10) * 0.04;
       ctx.save(); ctx.translate(W / 2, 360); ctx.scale(k * pulse * 1.0, k * pulse); ctx.rotate(-0.06);
       shadowText(S.finale, 0, 0, 150, C.can_accent); ctx.restore();
-      if (state.finaleT > 0.6) text(T.tagline, W / 2, 470, 40, '#0f3a40', 'center', '800');
+      if (state.finaleT > 0.6) text(T.tagline, W / 2, 470, 40, C.headspace_dark, 'center', '800');
     },
   },
   cleared: {

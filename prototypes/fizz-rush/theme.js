@@ -20,16 +20,23 @@ window.THEME = {
   font: '"Trebuchet MS", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif',
 
   colors: {
-    can_body: '#14161b',      // the can on the title screen
-    can_accent: '#2de2e6',    // wordmark, highlights, HUD accent
-    can_metal: '#c9d0d8',     // can walls, rim
-    liquid_deep: '#160805',   // bottom of the can
-    liquid_mid: '#3d160a',
-    liquid_top: '#9a4a1c',    // near the surface
+    can_body: '#0b0b0c',      // the can on the title screen
+    can_accent: '#e3132c',    // wordmark, highlights, HUD accent, finale light
+    can_metal: '#3b3d42',     // can walls (mid tone) and title-can trim
+    wall_dark: '#111113',     // can wall shadow edge
+    wall_light: '#9a9ca2',    // can wall sheen
+    wall_ridge: 'rgba(227,19,44,0.45)', // ridges on the walls
+    liquid_deep: '#060202',   // bottom of the can
+    liquid_mid: '#1e0605',
+    liquid_top: '#5c120d',    // near the surface
+    headspace_light: '#ffffff', // the light pouring in above the surface
+    headspace_dark: '#140304',  // the headspace just above the surface; finale tagline
+    panel: 'rgba(8,4,5,0.88)',  // end-of-can and game-over cards
+    highlight: '#ffffff',     // close-shave text, bubble size meter
     text: '#ffffff',
-    text_soft: '#d9e6ea',
-    danger: '#ff5a5f',        // pop, sugar hit
-    gold: '#ffd166',          // score pops, x2
+    text_soft: '#e6dede',
+    danger: '#ff4d5e',        // pop, sugar hit
+    gold: '#ffffff',          // score pops, x2, best
   },
 
   strings: {
