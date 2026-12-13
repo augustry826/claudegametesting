@@ -82,7 +82,7 @@ function mix(c1, c2, t) { // two #rrggbb colours
 
 // ---- Brand images (theme.js): loaded from the game's own folder, drawn when present -------
 const brandImg = {};
-for (const k of ['logo_image', 'can_logo_image']) {
+for (const k of ['logo_image', 'can_logo_image', 'can_image', 'bottle_image']) {
   if (T[k]) { const im = new Image(); im.onload = () => { brandImg[k] = im; }; im.src = T[k]; }
 }
 
@@ -541,7 +541,8 @@ function brandMark(x, y, scale = 1, alpha = 1) { // the placeholder wordmark, or
     ctx.drawImage(im, x - w / 2, y - h / 2, w, h);
   } else {
     ctx.translate(x, y); ctx.scale(scale, scale);
-    text(T.brand_name, 0, 0, 64, C.can_accent, 'center', '900');
+    ctx.font = `900 64px ${FONT}`; const fitK = Math.min(1, 560 / ctx.measureText(T.brand_name).width);
+    ctx.save(); ctx.scale(fitK, fitK); text(T.brand_name, 0, 0, 64, C.can_accent, 'center', '900'); ctx.restore();
     ctx.fillStyle = C.can_accent; ctx.fillRect(-150, 40, 300, 4);
     text(T.product_line, 0, 66, 24, C.text_soft, 'center', '700');
   }
@@ -623,6 +624,11 @@ function panel(y, h) {
 function pulse() { ctx.globalAlpha = 0.6 + 0.4 * Math.sin(state.t * 5); }
 const tapAny = () => pressed('Tap') || pressed('Enter') || pressed('Space');
 
+function drawProduct(im, x, y, h) { // a product image from theme.js, as supplied, scaled to a height
+  const w = h * im.width / im.height;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12;
+  ctx.drawImage(im, x - w / 2, y - h / 2, w, h); ctx.restore();
+}
 function drawCan(x, y, s) { // the title screen's can, in the theme's placeholder look
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
   const w = 220, h = 380;
@@ -679,8 +685,16 @@ const scenes = {
       shadowText(TITLE, 0, 0, 104, C.text);
       ctx.restore();
       shadowText(T.tagline, W / 2, 380, 34, C.can_accent);
-      drawCan(W / 2, 660, 0.85 + Math.sin(state.t * 2) * 0.01);
-      drawBubble({ r: 34, vx: Math.sin(state.t) * 300, grace: 0, ice: 0, lime: 0, blink: (state.t % 3.4) }, W / 2 + 170, 560 - (state.t * 40 % 60));
+      const bob = Math.sin(state.t * 2) * 6;
+      if (brandImg.can_image || brandImg.bottle_image) {
+        const both = brandImg.can_image && brandImg.bottle_image;
+        if (brandImg.bottle_image) drawProduct(brandImg.bottle_image, W / 2 + (both ? 105 : 0), 650 - bob, 430);
+        if (brandImg.can_image) drawProduct(brandImg.can_image, W / 2 - (both ? 95 : 0), 665 + bob, 420);
+        drawBubble({ r: 34, vx: Math.sin(state.t) * 300, grace: 0, ice: 0, lime: 0, blink: (state.t % 3.4) }, 120, 600 - (state.t * 40 % 60));
+      } else {
+        drawCan(W / 2, 660, 0.85 + Math.sin(state.t * 2) * 0.01);
+        drawBubble({ r: 34, vx: Math.sin(state.t) * 300, grace: 0, ice: 0, lime: 0, blink: (state.t % 3.4) }, W / 2 + 170, 560 - (state.t * 40 % 60));
+      }
       CONTROLS.forEach((c, i) => shadowText(c, W / 2, 920 + i * 44, 28, C.text_soft));
       pulse(); shadowText(S.start, W / 2, 1100, 44, C.text); ctx.globalAlpha = 1;
       if (best) shadowText(`${S.best} ${best}`, W / 2, 1170, 28, C.gold);
@@ -718,6 +732,7 @@ const scenes = {
     draw() {
       drawWorld();
       const k = clamp(state.finaleT / 0.4, 0, 1), pulse = 1 + Math.sin(state.finaleT * 10) * 0.04;
+      if (brandImg.can_image) { const up = clamp((state.finaleT - 0.3) / 0.5, 0, 1); ctx.save(); ctx.globalAlpha = up; ctx.translate(W / 2, 730 + (1 - up) * 300); ctx.rotate(Math.sin(state.finaleT * 3) * 0.06); drawProduct(brandImg.can_image, 0, 0, 380 * (0.8 + up * 0.2)); ctx.restore(); }
       ctx.save(); ctx.translate(W / 2, 360); ctx.scale(k * pulse * 1.0, k * pulse); ctx.rotate(-0.06);
       shadowText(S.finale, 0, 0, 150, C.can_accent); ctx.restore();
       if (state.finaleT > 0.6) text(T.tagline, W / 2, 470, 40, C.headspace_dark, 'center', '800');
@@ -728,7 +743,7 @@ const scenes = {
     draw() {
       drawWorld(); panel(330, 560);
       shadowText(S.can_clear.replace('{n}', state.can), W / 2, 410, 52, C.can_accent);
-      brandMark(W / 2, 520, 0.6);
+      if (brandImg.bottle_image) drawProduct(brandImg.bottle_image, W / 2, 520, 170); else brandMark(W / 2, 520, 0.6);
       shadowText(`SCORE ${state.score}`, W / 2, 640, 48, C.text);
       text(`Fizz ${state.fizzes}   Smashed ${state.smashed}   Close ${state.shaves}`, W / 2, 710, 26, C.text_soft);
       text(`Can ${state.can + 1} is taller and sweeter.`, W / 2, 760, 26, C.text_soft);

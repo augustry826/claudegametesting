@@ -9,3 +9,17 @@
 #   date: 2026-01-31
 #   ships: true               # false for a file only the build uses
 #   placeholder: true         # until it is replaced; leave the line out otherwise
+- path: assets/brand/coke_zero_can.png
+  origin: licensed
+  tool: "cropped to the product and scaled to 1000 px high (Pillow); pixels otherwise as supplied"
+  source: {vendor: "The Coca-Cola Company", product: "Coca-Cola Zero Sugar can product image (mainland China pack)", url: "supplied by the person for the authorized event"}
+  licence: {id: "event-use: Coca-Cola x SNS platform promotion, terms held by the person"}
+  date: 2026-12-13
+  ships: true
+- path: assets/brand/coke_zero_pet.png
+  origin: licensed
+  tool: "cropped to the product and scaled to 1000 px high (Pillow); pixels otherwise as supplied"
+  source: {vendor: "The Coca-Cola Company", product: "Coca-Cola Zero Sugar PET bottle product image (mainland China pack)", url: "supplied by the person for the authorized event"}
+  licence: {id: "event-use: Coca-Cola x SNS platform promotion, terms held by the person"}
+  date: 2026-12-13
+  ships: true
