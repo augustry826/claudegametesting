@@ -56,7 +56,7 @@ const PIXEL = false;
 const T = window.THEME, C = T.colors, S = T.strings;
 const FONT = T.font;
 const TITLE = 'FIZZ RUSH';
-const CONTROLS = ['Slide your thumb to steer', 'Keys: arrows or A / D · P pause · M mute', 'Enter or 1: endless · 2: 8 cans'];
+const CONTROLS = ['Slide your thumb to steer', 'Keys: arrows or A / D · P pause · M mute', 'Enter or 1: endless · 2: level mode'];
 const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 }; // a check may inject one
 const CHEAP = params.get('render') === 'cheap';
 let seed;
@@ -193,6 +193,7 @@ const bests = { endless: 0, levels: 0 };
 for (const m in MODES) { try { bests[m] = +localStorage.getItem(MODES[m].key) || 0; } catch (_) {} }
 let mode = 'endless';
 const levelCount = () => Math.round(tune.level_count);
+const LS = k => (levelCount() === 1 && S[k + '_one']) || S[k]; // a level-mode string, in its one-can wording when there is one can
 function saveBest() { // at the end of a run, and after each can so a closed tab keeps it
   const s = state;
   if (s.score > bests[s.mode]) { bests[s.mode] = s.score; s.bestBeat = true; try { localStorage.setItem(MODES[s.mode].key, s.score); } catch (_) {} }
@@ -621,7 +622,7 @@ function drawHUD() {
   const g = ctx.createLinearGradient(0, 0, 0, 140); g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, 140);
   shadowText(`${s.score}`, W / 2, 64, 54, C.text);
-  shadowText(s.mode === 'levels' ? `CAN ${s.can}/${levelCount()}` : `CAN ${s.can}`, 34, 50, 28, C.can_accent, 'left');
+  shadowText(s.mode === 'levels' && levelCount() > 1 ? `CAN ${s.can}/${levelCount()}` : `CAN ${s.can}`, 34, 50, 28, C.can_accent, 'left');
   shadowText(`${S.best} ${Math.max(bests[s.mode], s.score)}`, 34, 86, 24, C.text_soft, 'left');
   drawButton(BTN.mute, 'mute'); if (scene === 'play') drawButton(BTN.pause, 'pause');
   // climb meter, inside the right wall
@@ -751,7 +752,7 @@ const scenes = {
       }
       shadowText(S.choose, W / 2, 895, 28, C.text);
       uiButton(UI.endless, S.mode_endless, S.mode_endless_sub, true);
-      uiButton(UI.levels, S.mode_levels.replace('{n}', levelCount()), S.mode_levels_sub.replace('{n}', levelCount()), true);
+      uiButton(UI.levels, LS('mode_levels').replace('{n}', levelCount()), LS('mode_levels_sub').replace('{n}', levelCount()), true);
       for (const m of ['endless', 'levels']) if (bests[m]) text(`${S.best} ${bests[m]}`, UI[m].x, UI[m].y + 84, 24, C.gold);
       CONTROLS.forEach((c, i) => text(c, W / 2, 1125 + i * 36, 24, C.text_soft));
       drawButton(BTN.mute, 'mute');
@@ -782,7 +783,7 @@ const scenes = {
         s.cleared++; addScore(tune.can_clear_points * s.can);
         events.push({ type: 'can_cleared', can: s.can, score: s.score });
         if (s.mode === 'levels' && s.can >= levelCount()) { // the last can: the run is won
-          s.won = true; addScore(tune.all_clear_points); saveBest(); shareCard = null; s.popT = 0; s.gained = S.won;
+          s.won = true; addScore(tune.all_clear_points); saveBest(); shareCard = null; s.popT = 0; s.gained = LS('won');
           events.push({ type: 'won', score: s.score }); scene = 'over';
         } else { saveBest(); scene = 'cleared'; }
       }
@@ -818,9 +819,9 @@ const scenes = {
     draw() {
       const s = state, won = s.won;
       drawWorld(); panel(250, 750);
-      shadowText(won ? S.won : S.popped, W / 2, 330, won ? 64 : 84, won ? C.can_accent : C.danger);
-      text(won ? S.won_why.replace('{n}', levelCount()) : S.popped_why, W / 2, 398, 28, C.text_soft);
-      text(`${MODES[s.mode].label.replace('{n}', levelCount())} · ${S.final_score}`, W / 2, 470, 26, C.text_soft);
+      shadowText(won ? LS('won') : S.popped, W / 2, 330, won ? 64 : 84, won ? C.can_accent : C.danger);
+      text(won ? LS('won_why').replace('{n}', levelCount()) : S.popped_why, W / 2, 398, 28, C.text_soft);
+      text(`${(s.mode === 'levels' ? LS('mode_levels') : MODES[s.mode].label).replace('{n}', levelCount())} · ${S.final_score}`, W / 2, 470, 26, C.text_soft);
       shadowText(`${s.score}`, W / 2, 545, 100, C.text);
       shadowText(s.bestBeat ? S.new_best : `${S.best} ${bests[s.mode]}`, W / 2, 625, 32, C.gold);
       text(`${S.stat_cans} ${s.cleared}${s.mode === 'levels' ? '/' + levelCount() : ''}   ${S.stat_fizz} ${s.fizzes}`, W / 2, 685, 26, C.text_soft);
@@ -872,7 +873,7 @@ function makeShareCard(plain = false) { // plain: leave out the product images
     ctx.fillStyle = C.can_accent; ctx.fillRect(0, 0, 720, 10); ctx.fillRect(0, LH - 10, 720, 10);
     brandMark(360, 62, 0.62);
     ctx.save(); ctx.translate(360, 165); ctx.rotate(-0.04); shadowText(TITLE, 0, 0, 84, C.text); ctx.restore();
-    const ml = s.mode === 'levels' ? (s.won ? S.card_levels_won.replaceAll('{n}', levelCount()) : S.card_levels.replaceAll('{c}', s.cleared).replaceAll('{n}', levelCount())) : S.card_endless.replaceAll('{c}', s.cleared);
+    const ml = s.mode === 'levels' ? (s.won ? LS('card_levels_won').replaceAll('{n}', levelCount()) : LS('card_levels').replaceAll('{c}', s.cleared).replaceAll('{n}', levelCount())) : S.card_endless.replaceAll('{c}', s.cleared);
     text(ml, 360, 228, 26, C.can_accent, 'center', '800');
     // the product, or the drawn can, on the right
     if (!plain && (brandImg.can_image || brandImg.bottle_image)) {

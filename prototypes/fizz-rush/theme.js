@@ -70,6 +70,13 @@ window.THEME = {
     card_endless: 'ENDLESS · {c} CANS CLEARED',
     card_levels: '{n}-CAN CHALLENGE · {c}/{n} CLEARED',
     card_levels_won: '{n}-CAN CHALLENGE · ALL CLEAR!',
+    // the level mode's wording when it is a single can (level_count 1 in config.js)
+    mode_levels_one: 'ONE CAN',
+    mode_levels_sub_one: 'Reach the top',
+    won_one: 'CLEARED!',
+    won_why_one: 'You burst out of the can.',
+    card_levels_one: 'ONE-CAN CHALLENGE',
+    card_levels_won_one: 'ONE-CAN CHALLENGE · CLEARED!',
     card_dare: 'Can you beat it?',
     share_text: 'I scored {score} in Fizz Rush! Can you beat it?',
   },

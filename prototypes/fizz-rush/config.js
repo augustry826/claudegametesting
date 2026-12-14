@@ -9,7 +9,7 @@ window.CONFIG = {
   volume: { value: 0.5, min: 0, max: 1, step: 0.05 },
 
   // --- Modes --------------------------------------------------------------------------
-  level_count: { value: 8, min: 1, max: 20, step: 1 },             // cans in the level mode
+  level_count: { value: 1, min: 1, max: 20, step: 1 },             // cans in the level mode (1: one quick can, as Dora asked)
   all_clear_points: { value: 5000, min: 0, max: 50000, step: 500 }, // bonus for clearing every can
 
   // --- Rising -------------------------------------------------------------------------

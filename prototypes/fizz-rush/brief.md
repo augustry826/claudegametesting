@@ -34,8 +34,8 @@ Sugar starts sparse and gets denser and faster as you climb each can; from the s
 - Burst out the top for the fizz finale, then dive into the next, harder can.
 
 ## Goal & fail state
-- Endless: score as high as you can across as many cans as you can clear. 8 cans: clear all eight for the all-clear bonus. The best score per mode is saved on the device, and every run ends on a final score with a shareable image.
-- A run ends when the bubble shrinks too small and pops, or, in the 8-can mode, when the eighth can is cleared.
+- Endless: score as high as you can across as many cans as you can clear. One Can: reach the top of a single can for the clear bonus. The best score per mode is saved on the device, and every run ends on a final score with a shareable image.
+- A run ends when the bubble shrinks too small and pops, or, in One Can mode, when the can is cleared.
 
 ## Features
 - [x] Bubble that rises on its own, steered by thumb slide or arrow keys
@@ -45,7 +45,7 @@ Sugar starts sparse and gets denser and faster as you climb each can; from the s
 - [x] Close-shave bonus for passing sugar without touching it
 - [x] Fizz finale out of the top of each can, then a taller, harder can
 - [x] Title, pause, mute, game over and can-cleared screens; best score saved
-- [x] Two modes on the title screen: Endless (cans until you pop) and an 8-can challenge that ends after the 8th can *(you said)*
+- [x] Two modes on the title screen: Endless (cans until you pop) and One Can, a single quick can (was 8; `level_count` in config.js) *(you said)*
 - [x] Final score screen at the end of either mode, with best score per mode *(you said)*
 - [x] Shareable score image (1080 x 1350 PNG) with Share, Save and long-press save, brand images when present *(you said)*
 - [x] Brand theme file (`theme.js`) with placeholder original branding, ready to swap
