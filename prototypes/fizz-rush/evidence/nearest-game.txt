@@ -1,0 +1,1 @@
+Nearest game: Doodle Jump (vertical endless climber with side steering); this one differs in that you never jump or land: the bubble rises on its own, its size is both health and speed, and each run is a series of cans with a surface finale.

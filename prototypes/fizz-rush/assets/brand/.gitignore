@@ -1,0 +1,4 @@
+# Official event materials stay out of git: this repository is public.
+# The images live in the project files (fizz-rush-coke-zero.zip). Copy them here to build the branded version.
+*
+!.gitignore

@@ -1,0 +1,119 @@
+# The one-shot's small check (check-run/1).
+# Written by one-shot-check.sh --record: the results are /prototype's reading of
+# evidence/self-check.tsv; never edited by hand.
+kind: check-run/1
+engine: web
+browser: "HeadlessChrome/158.0.0.0"
+time: "2026-12-13 04:21:27"
+checks:
+  - id: boots
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: shot
+    result: pass
+    evidence:
+      - "evidence/play.png"
+  - id: outlines
+    result: pass
+    evidence:
+      - "evidence/figures.png"
+  - id: brief-words
+    result: pass
+    evidence:
+      - "evidence/brief-words.tsv"
+  - id: emoji
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: nearest-game
+    result: pass
+    evidence:
+      - "evidence/nearest-game.txt"
+brief_checklist:
+  - id: L1
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "Look: inside a can of dark zero-sugar cola, seen side-on. Deep brown-black liquid that warms to amber near the surface, slanted light shafts, hundreds of tiny fizz bubbles rising behind; brushed-silver can walls with ridges at the sides. The player is a glossy, see-through bubble with two small eyes. Sugar cubes are chunky white crystal cubes; syrup is a glossy amber drop; ice is a translucent blue cube; lime is a bright green wedge. Placeholder brand \"ZERO FIZZ\": black can, silver, electric teal accent. Every brand word, colour and logo lives in `theme.js` so the event's official materials can drop in. *(guessed)*"
+  - id: L2
+    result: pass
+    evidence: "brief.md:24"
+    item: "References: none given."
+  - id: L3
+    result: pass
+    evidence: "evidence/play.png"
+    item: "View: 2D · Camera: side-on, follows the bubble upward; portrait phone first."
+  - id: F1
+    result: pass
+    evidence: "index.html:280"
+    item: "Bubble that rises on its own, steered by thumb slide or arrow keys"
+  - id: F2
+    result: pass
+    evidence: "index.html:289"
+    item: "Bubble size as health: grows as it rises, sugar shrinks it, pops below a minimum"
+  - id: F3
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "Hazards: sugar cube, spinning sugar cluster, sinking syrup drop (slows you)"
+  - id: F4
+    result: pass
+    evidence: "evidence/phone-play.png"
+    item: "Pickups: fizz bubbles, ice cube (shield and boost), lime wedge (grow and x2 score)"
+  - id: F5
+    result: pass
+    evidence: "index.html:318"
+    item: "Close-shave bonus for passing sugar without touching it"
+  - id: F6
+    result: pass
+    evidence: "evidence/phone-finale.png"
+    item: "Fizz finale out of the top of each can, then a taller, harder can"
+  - id: F7
+    result: pass
+    evidence: "evidence/phone-title.png"
+    item: "Title, pause, mute, game over and can-cleared screens; best score saved"
+  - id: F8
+    result: pass
+    evidence: "theme.js:14"
+    item: "Brand theme file (`theme.js`) with placeholder original branding, ready to swap"
+  - id: M1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Tap to start: the bubble sits low in the can and starts rising."
+  - id: M2
+    result: pass
+    evidence: "index.html:203"
+    item: "The first few rows are a single sugar cube with tiny fizz bubbles to collect, which teaches steering by doing (\"slide to steer\" hint)."
+  - id: M3
+    result: pass
+    evidence: "index.html:178"
+    item: "Within 15 seconds an ice cube appears in the path: grabbing it shields the bubble and boosts it through a cluster of sugar, smashing cubes for points."
+  - id: M4
+    result: pass
+    evidence: "index.html:178"
+    item: "A lime wedge soon after swells the bubble and doubles the score for a few seconds."
+  - id: M5
+    result: pass
+    evidence: "evidence/phone-finale.png"
+    item: "About 35 seconds in, the liquid lightens, the surface appears, and the bubble bursts out of the can in the fizz finale."
+  - id: C1
+    result: pass
+    evidence: "index.html:189"
+    item: "Sugar starts sparse and gets denser and faster as you climb each can; from the second can, spinning sugar clusters and sinking syrup drops join in."
+  - id: C2
+    result: pass
+    evidence: "evidence/phone-over.png"
+    item: "A sugar hit shrinks the bubble; shrinking below the pop size ends the run."
+  - id: C3
+    result: pass
+    evidence: "index.html:192"
+    item: "Because the bubble grows on its own as it rises, staying big means you need to steer cleaner."
+  - id: C4
+    result: pass
+    evidence: "index.html:170"
+    item: "Each new can is taller and starts harder."
+measures:
+  - id: step-time
+    value: 6.400
+    unit: ms
+    by: browser
+    detail: "mean 0.053 ms, slowest 6.400 ms, 248 steps"
